@@ -1,0 +1,44 @@
+# .github/workflows/update-links.yml
+name: Update Links
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'  # 6시간마다 실행
+  workflow_dispatch:  # 수동 실행 가능
+
+jobs:
+  update-links:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+    
+    - name: Update links.json
+      run: |
+        # 현재 시간으로 last_updated 필드 업데이트
+        cat > links.json << 'EOF'
+        {
+          "ads": [
+            "https://blog.naver.com/example1",
+            "https://cafe.naver.com/example2", 
+            "https://shopping.naver.com/example3",
+            "https://news.naver.com/example4"
+          ],
+          "last_updated": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+          "version": "1.0"
+        }
+        EOF
+    
+    - name: Commit and push changes
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add links.json
+        git diff --staged --quiet || git commit -m "Auto update links.json"
+        git push
